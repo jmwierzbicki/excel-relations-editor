@@ -1,0 +1,17 @@
+@if (!dismissed()) {
+  <div class="fixed inset-0 bg-black/40 z-[60] flex items-center justify-center p-4" (click)="dismiss()">
+    <div class="card bg-base-100 shadow-2xl max-w-md w-full" (click)="$event.stopPropagation()">
+      <div class="card-body">
+        <h2 class="card-title">Witamy w Excel Relations</h2>
+        <ol class="list-decimal list-inside text-sm space-y-2 mt-2">
+          <li>Dane wczytujesz z pliku Excel — treść edytujesz tam albo tutaj.</li>
+          <li>Powiązania między arkuszami ustawiasz w kolumnach z ikoną łańcucha.</li>
+          <li>Problemy znajdziesz w panelu „Problemy”, a wynik zapiszesz przyciskiem eksportu.</li>
+        </ol>
+        <div class="card-actions justify-end mt-4">
+          <button type="button" class="btn btn-primary" (click)="dismiss()">Zaczynam</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

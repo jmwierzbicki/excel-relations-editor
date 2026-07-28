@@ -1,0 +1,167 @@
+<div class="flex flex-col h-[calc(100vh-4rem)]">
+  <div class="flex items-center gap-3 px-4 py-2 border-b border-base-300 bg-base-100 flex-wrap">
+    <span class="font-semibold">{{ store.fileName() }}</span>
+    @if (store.isDirty()) {
+      <span class="badge badge-ghost badge-sm">Niezapisane zmiany</span>
+    }
+
+    <div class="flex-1"></div>
+
+    @if (navStackTop(); as top) {
+      <div class="tooltip tooltip-bottom" [attr.data-tip]="'Wróć do: ' + top.label">
+        <button type="button" class="btn btn-ghost btn-sm" (click)="onBack()">← Wróć</button>
+      </div>
+    }
+
+    <button
+      type="button"
+      class="btn btn-sm btn-ghost"
+      [disabled]="!store.canUndo()"
+      title="Ctrl+Z"
+      (click)="onUndo()"
+    >
+      ↩ {{ store.undoLabel() ? 'Cofnij: ' + store.undoLabel() : 'Cofnij' }}
+    </button>
+    @if (store.undoDepth() > 1) {
+      <span class="badge badge-ghost badge-sm tooltip tooltip-bottom" data-tip="Liczba kroków do cofnięcia">
+        {{ store.undoDepth() }}
+      </span>
+    }
+
+    <div class="tooltip tooltip-bottom" data-tip="Scal drugi plik Excela z bieżącą sesją (dopisuje i aktualizuje rekordy)">
+      <label class="btn btn-sm btn-outline" [class.btn-disabled]="isMerging()">
+        @if (isMerging()) {
+          <span class="loading loading-spinner loading-xs"></span>
+        } @else {
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10.5v6m3-3H9m4.5-9H6.75A2.25 2.25 0 0 0 4.5 6.75v10.5A2.25 2.25 0 0 0 6.75 19.5h10.5a2.25 2.25 0 0 0 2.25-2.25V11.25L13.5 4.5Z" />
+          </svg>
+        }
+        Dodaj plik
+        <input
+          type="file"
+          accept=".xlsx"
+          class="hidden"
+          [disabled]="isMerging()"
+          (change)="onMergeFileSelected($event)"
+        />
+      </label>
+    </div>
+
+    <div class="tooltip tooltip-bottom" data-tip="Utwórz powiązania automatycznie na podstawie kolumn tekstowych">
+      <button type="button" class="btn btn-sm btn-outline" (click)="onAutoMatch()">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z" />
+        </svg>
+        Dopasuj automatycznie
+      </button>
+    </div>
+
+    @if (store.autoMatchIssues().length > 0) {
+      <button type="button" class="btn btn-outline btn-sm" (click)="autoMatchReviewOpen.set(true)">
+        Przejrzyj dopasowania
+        <span class="badge badge-warning badge-sm">{{ store.autoMatchIssues().length }}</span>
+      </button>
+    }
+
+    <button type="button" class="btn btn-sm btn-outline" (click)="issuesOpen.set(!issuesOpen())">
+      Problemy
+      @if (store.issues().length > 0) {
+        <span class="badge badge-sm" [class.badge-error]="exportBlockingErrors().length > 0">
+          {{ store.issues().length }}
+        </span>
+      }
+    </button>
+
+    <button type="button" class="btn btn-sm btn-primary" (click)="onExportClick()">
+      Pobierz naprawiony plik
+    </button>
+  </div>
+
+  <div role="tablist" class="tabs tabs-lift px-4 pt-2 bg-base-100">
+    @for (sheet of sheets; track sheet) {
+      <a role="tab" class="tab" [class.tab-active]="activeSheet() === sheet" (click)="selectSheet(sheet)">
+        {{ sheet }}
+        @if (tabIssueCounts().get(sheet); as counts) {
+          @if (counts.errors > 0) {
+            <span class="badge badge-error badge-xs ml-1">{{ counts.errors }}</span>
+          } @else if (counts.warnings > 0) {
+            <span class="badge badge-warning badge-xs ml-1">{{ counts.warnings }}</span>
+          }
+        }
+      </a>
+    }
+  </div>
+
+  @if (store.lastActionSummary(); as summary) {
+    <div class="alert alert-info mx-4 mt-2">
+      <div class="flex-1">
+        @for (line of summary.lines; track line) {
+          <p>{{ line }}</p>
+        }
+      </div>
+      <button type="button" class="btn btn-xs btn-circle btn-ghost" (click)="store.dismissSummary()">✕</button>
+    </div>
+  }
+
+  <div class="flex-1 min-h-0 p-4">
+    <app-sheet-grid
+      [sheetName]="activeSheet()"
+      (newRecord)="onNewRecord()"
+      (navigateToRecord)="onNavigateToRecord($event)"
+    />
+  </div>
+</div>
+
+<app-issues-drawer
+  [isOpen]="issuesOpen()"
+  (closed)="issuesOpen.set(false)"
+  (issueClick)="onIssueClick($event)"
+/>
+
+<app-export-modal
+  [isOpen]="exportModalOpen()"
+  [errors]="exportBlockingErrors()"
+  (confirm)="doExport()"
+  (cancel)="exportModalOpen.set(false)"
+/>
+
+<app-relation-picker-modal />
+
+<app-new-record-modal
+  [sheetName]="newRecordSheet()"
+  (closed)="newRecordSheet.set(null)"
+  (created)="onRecordCreated($event)"
+/>
+
+<app-auto-match-review-modal [open]="autoMatchReviewOpen()" (closed)="autoMatchReviewOpen.set(false)" />
+
+<app-onboarding-overlay />
+
+@if (autoMatchPromptOpen()) {
+  <div class="modal modal-open">
+    <div class="modal-box">
+      <h3 class="font-bold text-lg">Automatyczne dopasowanie</h3>
+      <p class="py-2 text-sm">
+        Plik zawiera tekstowe podpowiedzi powiązań (np. nazwy w kolumnach). Dopasować powiązania automatycznie?
+        Niepewne przypadki trafią do przeglądu.
+      </p>
+      <div class="modal-action">
+        <button type="button" class="btn btn-ghost" (click)="onAutoMatchPromptDismiss()">Nie teraz</button>
+        <button type="button" class="btn btn-primary" (click)="onAutoMatchPromptConfirm()">
+          Dopasuj automatycznie
+        </button>
+      </div>
+    </div>
+    <div class="modal-backdrop" (click)="onAutoMatchPromptDismiss()"></div>
+  </div>
+}
+
+@if (toastMessage(); as message) {
+  <div class="toast toast-end toast-bottom z-50">
+    <div class="alert alert-info">
+      <span>{{ message }}</span>
+      <button type="button" class="btn btn-xs btn-circle btn-ghost" (click)="dismissToast()">✕</button>
+    </div>
+  </div>
+}

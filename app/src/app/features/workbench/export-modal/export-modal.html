@@ -1,0 +1,31 @@
+@if (isOpen()) {
+  <div class="modal modal-open">
+    <div class="modal-box">
+      <h3 class="font-bold text-lg text-error">Plik zawiera błędy</h3>
+      <p class="py-2 text-sm">
+        Zanim pobierzesz plik, sprawdź poniższe błędy — mogą wskazywać na uszkodzone powiązania:
+      </p>
+      <ul class="max-h-64 overflow-y-auto text-sm space-y-1 my-2">
+        @for (issue of errors(); track issue.sheet + (issue.rowId ?? '') + issue.message) {
+          <li class="p-2 rounded bg-error/10 border border-error/30">{{ issue.message }}</li>
+        }
+      </ul>
+      <label class="label cursor-pointer justify-start gap-2">
+        <input
+          type="checkbox"
+          class="checkbox checkbox-sm"
+          [checked]="acknowledged()"
+          (change)="setAcknowledged($any($event.target).checked)"
+        />
+        <span class="label-text">Rozumiem, pobieram plik z powyższymi błędami</span>
+      </label>
+      <div class="modal-action">
+        <button type="button" class="btn" (click)="onCancel()">Anuluj</button>
+        <button type="button" class="btn btn-error" [disabled]="!acknowledged()" (click)="onConfirm()">
+          Pobierz mimo to
+        </button>
+      </div>
+    </div>
+    <div class="modal-backdrop" (click)="onCancel()"></div>
+  </div>
+}

@@ -1,0 +1,9 @@
+/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+@plugin "daisyui";
+
+/* Panel CDK Overlay podglądu rekordu (RecordPreviewHoverDirective) — nigdy nie
+   przechwytuje wskaźnika, by nie blokować hovera nad kolejnym wierszem siatki. */
+.cdk-overlay-pane.record-preview-overlay-panel {
+  pointer-events: none !important;
+}

@@ -1,0 +1,18 @@
+# Zależności i artefakty budowania
+node_modules/
+dist/
+.angular/
+
+# Generowane dane testowe (pakowane przez app/scripts/pack-testdata.mjs)
+app/public/testowe-dane.zip
+
+# Logi
+*.log
+npm-debug.log*
+
+# Systemowe / IDE
+.DS_Store
+Thumbs.db
+
+# Claude Code — ustawienia lokalne
+.claude/settings.local.json

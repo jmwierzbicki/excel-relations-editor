@@ -1,0 +1,12 @@
+@if (data(); as d) {
+  <div class="card card-compact bg-base-200 max-w-72 text-xs">
+    <div class="card-body p-2 gap-0.5">
+      <p class="font-bold truncate">{{ d.label }}</p>
+      @for (line of d.lines; track line.column) {
+        <p class="line-clamp-2">
+          <span class="opacity-60">{{ line.column }}:</span> {{ line.value }}
+        </p>
+      }
+    </div>
+  </div>
+}

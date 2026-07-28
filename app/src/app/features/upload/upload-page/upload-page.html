@@ -1,0 +1,76 @@
+<div class="flex flex-col items-center gap-6 p-8">
+  @if (showInfoPanel()) {
+    <div class="alert alert-info max-w-xl">
+      <div class="flex flex-col gap-2">
+        <p class="text-sm">
+          Excel Relations pomaga wiązać rekordy między arkuszami tego samego pliku i naprawiać
+          uszkodzone powiązania (np. usunięte lub pomylone przypisania klientów, kategorii czy
+          produktów). Narzędzie <strong>nie edytuje treści komórek</strong> — zmienia wyłącznie
+          powiązania między wierszami. Wczytaj plik .xlsx, przejrzyj raport zdrowia i popraw to,
+          co wymaga uwagi.
+        </p>
+        <button type="button" class="btn btn-xs self-end" (click)="dismissInfo()">
+          Rozumiem, nie pokazuj więcej
+        </button>
+      </div>
+    </div>
+  }
+
+  <div
+    class="card w-full max-w-xl bg-base-100 shadow-xl border-2 border-dashed"
+    [class.border-primary]="isDragging()"
+    [class.border-base-300]="!isDragging()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave()"
+    (drop)="onDrop($event)"
+  >
+    <div class="card-body items-center text-center gap-4">
+      <div class="flex items-center gap-2">
+        <h2 class="card-title">Wgraj plik Excel</h2>
+        @if (!showInfoPanel()) {
+          <button
+            type="button"
+            class="btn btn-circle btn-ghost btn-sm"
+            aria-label="Pokaż informacje"
+            (click)="reopenInfo()"
+          >
+            ?
+          </button>
+        }
+      </div>
+
+      @if (isLoading()) {
+        <span class="loading loading-spinner loading-lg"></span>
+        <p class="text-sm text-base-content/70">Wczytuję i sprawdzam plik…</p>
+      } @else {
+        <p class="text-sm text-base-content/70">
+          Przeciągnij i upuść plik .xlsx tutaj, albo wybierz go ręcznie.
+        </p>
+        <label class="btn btn-primary">
+          Wybierz plik
+          <input
+            #fileInput
+            type="file"
+            accept=".xlsx"
+            class="hidden"
+            (change)="onFileSelected($event)"
+          />
+        </label>
+      }
+
+      @if (errorMessage(); as message) {
+        <div class="alert alert-error text-sm flex items-center justify-between gap-3">
+          <span>{{ message }}</span>
+          <button type="button" class="btn btn-sm" (click)="retryUpload()">Spróbuj ponownie</button>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="flex flex-col items-center gap-1">
+    <a href="testowe-dane.zip" download="testowe-dane.zip" class="btn btn-outline btn-sm">
+      Pobierz testowe dane
+    </a>
+    <p class="text-xs text-base-content/60">przykładowa baza sklepu + plik do scalania</p>
+  </div>
+</div>

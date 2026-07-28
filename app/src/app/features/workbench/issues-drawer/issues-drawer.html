@@ -1,0 +1,63 @@
+@if (isOpen()) {
+  <div class="fixed inset-0 bg-black/30 z-40" (click)="close()"></div>
+}
+
+<div
+  class="fixed inset-y-0 right-0 w-full sm:w-96 bg-base-100 shadow-2xl z-50 transform transition-transform duration-200 flex flex-col"
+  [class]="isOpen() ? 'translate-x-0' : 'translate-x-full'"
+>
+  <div class="flex items-center gap-2 px-4 py-3 border-b border-base-300">
+    <h3 class="font-bold text-lg flex-1">Problemy</h3>
+    @if (totalErrors() > 0) {
+      <span class="badge badge-error">{{ totalErrors() }} błędów</span>
+    }
+    @if (totalWarnings() > 0) {
+      <span class="badge badge-warning">{{ totalWarnings() }} ostrzeżeń</span>
+    }
+    <button type="button" class="btn btn-sm btn-circle btn-ghost" (click)="close()">✕</button>
+  </div>
+
+  <div class="flex-1 overflow-y-auto p-3 space-y-4">
+    @if (groups().length === 0) {
+      <p class="text-sm text-success p-2">Brak problemów — wszystko wygląda dobrze.</p>
+    } @else {
+      @for (group of groups(); track group.sheet) {
+        <div>
+          <div class="flex items-center gap-2 text-sm font-semibold mb-1">
+            <span>{{ group.sheet }}</span>
+            @if (group.errors.length > 0) {
+              <span class="badge badge-error badge-sm">{{ group.errors.length }}</span>
+            }
+            @if (group.warnings.length > 0) {
+              <span class="badge badge-warning badge-sm">{{ group.warnings.length }}</span>
+            }
+          </div>
+          <ul class="space-y-1">
+            @for (issue of group.errors; track issue.message + (issue.rowId ?? '')) {
+              <li>
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm w-full justify-start text-left h-auto py-2 border-l-4 border-l-error"
+                  (click)="onIssueClick(issue)"
+                >
+                  {{ issue.message }}
+                </button>
+              </li>
+            }
+            @for (issue of group.warnings; track issue.message + (issue.rowId ?? '')) {
+              <li>
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm w-full justify-start text-left h-auto py-2 border-l-4 border-l-warning"
+                  (click)="onIssueClick(issue)"
+                >
+                  {{ issue.message }}
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    }
+  </div>
+</div>

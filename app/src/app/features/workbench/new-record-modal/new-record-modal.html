@@ -1,0 +1,124 @@
+<dialog #dialogEl class="modal" (close)="onDialogClose()">
+  @if (sheetName(); as sheet) {
+    <div class="modal-box flex flex-col max-h-[85vh]">
+      <form method="dialog">
+        <button
+          type="submit"
+          class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
+          aria-label="Zamknij"
+        >
+          ✕
+        </button>
+      </form>
+
+      <h3 class="font-bold text-lg pr-8">Nowy rekord — {{ sheet }}</h3>
+
+      <div
+        class="flex-1 min-h-0 overflow-y-auto mt-3 grid grid-cols-[10rem_minmax(0,1fr)] gap-x-3 gap-y-2 items-center"
+      >
+        @if (tableDef(); as def) {
+          @for (col of def.contentColumns; track col; let isFirst = $first) {
+            <label class="label-text truncate" [title]="col">{{ col }}</label>
+            @if (isFirst) {
+              <input
+                #firstFieldEl
+                type="text"
+                class="input input-bordered w-full"
+                [value]="content()[col] ?? ''"
+                (input)="onFieldInput(col, $any($event.target).value)"
+              />
+            } @else {
+              <input
+                type="text"
+                class="input input-bordered w-full"
+                [value]="content()[col] ?? ''"
+                (input)="onFieldInput(col, $any($event.target).value)"
+              />
+            }
+          }
+
+          @for (relation of relationsForSheet(); track relation.name) {
+            <label class="label-text truncate" [title]="relation.toSheet">{{ relation.toSheet }}</label>
+            @if (targetEmpty(relation)) {
+              <div class="badge badge-ghost badge-outline whitespace-normal text-left h-auto py-1 w-full">
+                Arkusz „{{ relation.toSheet }}” nie ma żadnych rekordów — dodaj je w Excelu, aby móc przypisać
+                powiązanie.
+              </div>
+            } @else if (relation.type === 'manyToMany') {
+              <div class="flex gap-2 w-full min-w-0 flex-wrap items-center">
+                @if (selectedOptionsFor(relation).length === 0) {
+                  <span class="text-base-content/40 text-sm">—</span>
+                }
+                @for (option of selectedOptionsFor(relation); track option.id) {
+                  <span class="badge badge-sm gap-1 whitespace-nowrap">
+                    {{ option.label }}
+                    <button
+                      type="button"
+                      class="btn btn-circle btn-ghost btn-xs"
+                      title="Usuń powiązanie"
+                      (click)="removeRelationOption(relation, option.id)"
+                    >
+                      ×
+                    </button>
+                  </span>
+                }
+                <button type="button" class="btn btn-xs btn-outline" (click)="openRelationPicker(relation, $event)">
+                  + dodaj
+                </button>
+              </div>
+            } @else {
+              <button
+                type="button"
+                class="btn btn-xs max-w-full flex-nowrap justify-start w-full"
+                [class.btn-outline]="selectedIdsFor(relation).length === 0"
+                (click)="openRelationPicker(relation, $event)"
+              >
+                @if (selectedOptionsFor(relation)[0]; as option) {
+                  <span class="truncate min-w-0">{{ option.label }}</span>
+                } @else {
+                  <span class="whitespace-nowrap">Nie powiązano</span>
+                }
+              </button>
+            }
+          }
+        }
+
+        @if (confirmEmptyArmed() && isEmpty()) {
+          <p class="col-span-2 text-sm text-warning">Rekord jest pusty — na pewno dodać?</p>
+        }
+
+        @if (duplicateMatch(); as dup) {
+          <div class="col-span-2 alert alert-warning flex-col items-start">
+            <span>Możliwy duplikat: rekord „{{ dup.label }}” już istnieje w tym arkuszu.</span>
+            <div class="flex gap-2">
+              <button type="button" class="btn btn-sm" (click)="editAgain()">Popraw</button>
+              <button type="button" class="btn btn-sm btn-warning" (click)="forceCreate()">Utwórz mimo to</button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="modal-action shrink-0">
+        <form method="dialog">
+          <button type="submit" class="btn">Anuluj</button>
+        </form>
+        <button type="button" class="btn btn-primary" [disabled]="!!duplicateMatch()" (click)="onSubmit()">
+          Utwórz rekord
+        </button>
+      </div>
+    </div>
+
+    <form method="dialog" class="modal-backdrop">
+      <button>zamknij</button>
+    </form>
+  }
+</dialog>
+
+@if (toastMessage(); as message) {
+  <div class="toast toast-end toast-bottom z-50">
+    <div class="alert alert-success">
+      <span>{{ message }}</span>
+      <button type="button" class="btn btn-xs btn-circle btn-ghost" (click)="dismissToast()">✕</button>
+    </div>
+  </div>
+}

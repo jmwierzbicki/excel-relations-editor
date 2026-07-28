@@ -1,0 +1,90 @@
+<dialog #dialogEl class="modal" (close)="onDialogClose()">
+  @if (request(); as req) {
+    <div class="modal-box flex flex-col h-[32rem] max-h-[80vh] max-w-2xl">
+      <form method="dialog">
+        <button
+          type="submit"
+          class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
+          aria-label="Zamknij"
+        >
+          ✕
+        </button>
+      </form>
+
+      <h3 class="font-bold text-lg pr-8">{{ title() }}</h3>
+
+      @if (targetTableEmpty()) {
+        <p class="py-4 text-sm text-base-content/70">
+          Arkusz „{{ relation()?.toSheet }}” nie ma żadnych rekordów — dodaj je w Excelu, aby móc
+          przypisać powiązanie.
+        </p>
+      } @else if (relation(); as rel) {
+        <div class="flex-1 min-h-0 flex flex-col md:flex-row gap-3 mt-3">
+          <div class="flex flex-col flex-1 min-w-0 min-h-0">
+            <input
+              #searchInputEl
+              type="text"
+              class="input input-bordered w-full mb-2 shrink-0"
+              placeholder="Szukaj…"
+              [value]="query()"
+              (input)="onQueryInput($any($event.target).value)"
+              (keydown)="onKeydown($event)"
+            />
+
+            <div class="flex-1 min-h-0 overflow-y-auto border border-base-200 rounded-box">
+              @if (filteredOptions().length > 0) {
+                <ul class="menu menu-sm p-0 flex-nowrap w-full">
+                  @for (option of filteredOptions(); track option.id; let i = $index) {
+                    <li>
+                      <a
+                        [class.menu-active]="i === activeIndex()"
+                        (click)="choose(option)"
+                        (mouseenter)="activeIndex.set(i)"
+                      >
+                        @if (isMultiSelectUi() && linkedIds().has(option.id)) {
+                          <span class="text-success">✓</span>
+                        }
+                        <span class="truncate">{{ option.label }}</span>
+                      </a>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="text-sm text-base-content/60 p-2">
+                  Nie znaleziono — sprawdź pisownię lub dodaj rekord w Excelu.
+                </p>
+              }
+            </div>
+          </div>
+
+          <div class="hidden md:block md:w-64 md:shrink-0 pt-1">
+            @if (highlightedOption(); as opt) {
+              <app-record-preview [sheetName]="rel.toSheet" [rowId]="opt.id" />
+            } @else {
+              <p class="text-sm text-base-content/50">Najedź kursorem lub zaznacz pozycję na liście, aby zobaczyć podgląd.</p>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="modal-action shrink-0">
+        @if ((req.mode === 'hasOne' || req.mode === 'select') && currentParentId()) {
+          <button type="button" class="btn btn-outline btn-error mr-auto" (click)="unlink()">
+            Odepnij
+          </button>
+        }
+        @if (isMultiSelectUi()) {
+          <button type="button" class="btn btn-primary" (click)="finish()">Gotowe</button>
+        } @else {
+          <form method="dialog">
+            <button type="submit" class="btn">Anuluj</button>
+          </form>
+        }
+      </div>
+    </div>
+
+    <form method="dialog" class="modal-backdrop">
+      <button>zamknij</button>
+    </form>
+  }
+</dialog>

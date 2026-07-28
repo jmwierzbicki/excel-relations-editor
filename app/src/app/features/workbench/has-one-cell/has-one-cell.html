@@ -1,0 +1,48 @@
+<div class="group/cell grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 w-full min-w-0">
+  @if (targetOptions().length === 0) {
+    <div class="badge badge-ghost badge-outline whitespace-normal text-left h-auto py-1">
+      Arkusz „{{ relation().toSheet }}” nie ma żadnych rekordów — dodaj je w Excelu, aby móc
+      przypisać powiązanie.
+    </div>
+  } @else {
+    <button
+      #triggerButton
+      type="button"
+      class="btn btn-xs max-w-full flex-nowrap justify-self-start min-w-0"
+      [class.btn-outline]="!currentLabel()"
+      (click)="open()"
+    >
+      @if (currentLabel(); as label) {
+        <span
+          tabindex="0"
+          class="truncate min-w-0 inline-block max-w-full"
+          appRecordPreviewHover
+          [sheetName]="relation().toSheet"
+          [rowId]="currentParentId() ?? ''"
+        >{{ label }}</span>
+        <button
+          type="button"
+          class="btn btn-circle btn-ghost btn-xs"
+          aria-label="Usuń powiązanie"
+          title="Odepnij"
+          (click)="unlink($event)"
+        >
+          ×
+        </button>
+      } @else {
+        <span class="whitespace-nowrap">Nie powiązano</span>
+      }
+    </button>
+    @if (currentParentId(); as parentId) {
+      <button
+        type="button"
+        class="btn btn-ghost btn-xs btn-circle justify-self-end opacity-0 group-hover/cell:opacity-100 focus-within:opacity-100"
+        aria-label="Przejdź do rekordu"
+        title="Przejdź do rekordu"
+        (click)="navigate(parentId)"
+      >
+        ↗
+      </button>
+    }
+  }
+</div>

@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "excel-relations",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "app", "start", "--", "--port", "4300"],
+      "port": 4300,
+      "autoPort": false
+    }
+  ]
+}

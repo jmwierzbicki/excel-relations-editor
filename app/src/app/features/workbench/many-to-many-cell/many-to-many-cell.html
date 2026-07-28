@@ -1,0 +1,41 @@
+<div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 w-full min-w-0">
+  <div class="min-w-0 flex flex-wrap items-center gap-1">
+    @if (linkedOptions().length === 0) {
+      <span class="text-base-content/40 text-sm">—</span>
+    }
+    @for (option of linkedOptions(); track option.id) {
+      <span class="badge badge-sm gap-1 whitespace-nowrap">
+        <button
+          type="button"
+          class="cursor-pointer hover:underline"
+          appRecordPreviewHover
+          [sheetName]="relation().toSheet"
+          [rowId]="option.id"
+          [attr.aria-label]="'Przejdź do rekordu: ' + option.label"
+          (click)="navigateToRecord.emit({ sheetName: relation().toSheet, rowId: option.id })"
+        >{{ option.label }}</button>
+        <button
+          type="button"
+          class="btn btn-circle btn-ghost btn-xs"
+          title="Usuń powiązanie"
+          aria-label="Usuń powiązanie"
+          (click)="remove(option.id)"
+        >
+          ×
+        </button>
+      </span>
+    }
+  </div>
+
+  <div class="justify-self-end shrink-0">
+    @if (targetTableEmpty()) {
+      <span class="badge badge-ghost badge-outline whitespace-normal text-left h-auto py-1">
+        Arkusz „{{ relation().toSheet }}” nie ma żadnych rekordów — dodaj je w Excelu.
+      </span>
+    } @else {
+      <button #triggerButton type="button" class="btn btn-xs btn-outline" (click)="open()">
+        + dodaj
+      </button>
+    }
+  </div>
+</div>
